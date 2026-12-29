@@ -151,7 +151,7 @@ touch controls, so a phone needs a controller. If you try it, an issue saying ho
 
 ## Known limits
 
-- American releases only
+- American releases only (for now!)
 - Playing against a second player (VS Mode, by link cable) has not been tried and probably does not work
 
 ## Something is wrong?
