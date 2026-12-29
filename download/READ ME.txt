@@ -1,0 +1,44 @@
+ARMORED CORE GEN 1 TRILOGY
+
+1. Unzip the whole download into a folder of your own (not "Program Files").
+2. Put your own discs into the "game" folder (a .cue and a .bin file for each).
+3. Start "Armored Core Gen 1 Trilogy.exe".
+
+The first start prepares the games from your discs. On a slow PC that can take 15 minutes
+or more. Every start after that goes straight to the menu.
+
+Windows may say "Windows protected your PC", because this program is new and not signed.
+If you got it from the project's own page: "More info", then "Run anyway".
+
+
+THE GAMES YOU NEED
+  Your own copies of the American (NTSC-U) PlayStation releases. The serial number is
+  printed on the disc and on the case:
+
+    Armored Core                              SCUS-94182
+    Armored Core: Project Phantasma           SLUS-00670
+    Armored Core: Master of Arena, disc 1     SLUS-01030
+    Armored Core: Master of Arena, disc 2     SLUS-01081   (only for Ex Arena)
+
+  None of them is in this download, and it does nothing without them. You don't need all
+  of them: one game is enough to start. The file names don't matter.
+
+YOUR PC
+  Windows 10 or 11, 64 bit, and about 2 GB of free space besides the discs.
+
+WHERE THINGS ARE
+  game     your discs
+  Saves    memory cards, save states and settings
+  system   what the program needs. Leave it as it is.
+
+GOOD TO KNOW
+  F1 opens the settings while you play (on a controller: Start and Select together).
+  F11 switches between full screen and a window.
+  Discs can be added later: the next start prepares them.
+  Too slow, or on battery? Settings, Graphics: "Battery saver".
+  A new version: unzip it over the old folder. Your saves, settings and discs stay.
+  If the first start fails, "Saves\setup.log" says why.
+
+This is a fan project and has nothing to do with FromSoftware or Sony. Armored Core is a
+trademark of FromSoftware, Inc. Built on Re-Armored Core (MIT licence); the licences of
+everything used are in "system\licenses".

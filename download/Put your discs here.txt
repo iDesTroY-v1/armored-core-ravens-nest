@@ -1,0 +1,11 @@
+Put your own copies of the games in this folder: a .cue and a .bin file for each disc.
+
+  Armored Core                             (American release, SCUS-94182)
+  Armored Core: Project Phantasma          (American release, SLUS-00670)
+  Armored Core: Master of Arena, disc 1    (American release, SLUS-01030)
+  Armored Core: Master of Arena, disc 2    (American release, SLUS-01081; for Ex Arena)
+
+The file names don't matter. You don't need all of them: one game is enough to start.
+
+Would you rather see your own pictures in the menu? Put a .png next to a disc,
+with the same name as its .cue file.

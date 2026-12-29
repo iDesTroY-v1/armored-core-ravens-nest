@@ -1,0 +1,49 @@
+# Armored Core: Project Phantasma, USA (SLUS-00670): what the runtime needs to know about
+# this disc. docs/PLAN.md ("Project Phantasma") has what is known so far.
+
+title           Armored Core: Project Phantasma
+region          USA
+volume          SLUS-00670
+exe             SLUS_006.70
+saves           saves-phantasma  # cards of its own, so that AC1's saves leave room
+discord         1440541713327456427  # Discord's entry "Armored Core: Project Phantasma"
+import_saves    saves-us  # AC1 USA's cards: slot 2 can hold one (settings, General), to take a pilot over
+pal             0
+rank            2   # with AC1 in game/ too, AC1 plays unless --disc acpp-us
+menu_back_circle 1  # menus: circle goes back, triangle shows more (as on AC1 USA)
+pad_layout      0x80042786  # the player's button layout: new games switch weapons with triangle, Europe with circle
+
+# Code modules: six engines (FDAT.T 201-206) share one slot
+module main    disc/SLUS_006.70 0x80011000
+module ov201   fdat/0201.code   0x800490D0
+module ov202   fdat/0202.code   0x800490D0
+module ov203   fdat/0203.code   0x800490D0
+module ov204   fdat/0204.code   0x800490D0
+module ov205   fdat/0205.code   0x800490D0
+module ov206   fdat/0206.code   0x800490D0
+
+# Mission modules (FDAT.T 0-80 every 5, and 95; each followed by its data) load at
+# 80097A38: inside the space of the largest engine (201, 0x86000 bytes), past the others.
+scene_entries   0-80/5 95
+
+engine_lo       0x800490D0
+engine_hi       0x800CF0D0
+scene_lo        0x80097A38
+scene_hi        0x800A5238
+
+# Small modules (FDAT.T 100-197, 4-6 KB): one version per engine, loaded right after it
+# (203, 204, 206, 205 in the order below). The Arena uses them. Seven files (107, 112, 132,
+# 137, 157, 187, 192) are linked for 801C9DD8, an address no code refers to: left out.
+small_entries   100-199
+small_bases     0x800904B0 0x8008F5D0 0x8008F828 0x800956F0
+small_lo        0x8008F5D0
+small_hi        0x80096EF0
+
+# Addresses for the features (tools/match_funcs.py and by hand; hooks.txt has the rest)
+hplus_count     0x8003BD24  # operations so far: the same steps as in Armored Core (1, 4, 6)
+hplus_player    0x80042743  # the copy in the player's data (+0x25B)
+weapon_fixed    0x80042500  # the weapon in use, then the one chosen (player's data +0x18)
+weapon_fixed_hud 0x801A16C4 # the hud hook's GLOBAL in the engine that uses that address (ov202)
+weapon_ptr      0x8003BD00  # the others go through the pointer to the player's data
+voice_seq       0x80046A60
+voice_size      54

@@ -1,0 +1,2 @@
+# Resume point after setjmp() in the interrupt set-up (matched with Phantasma 8002B62C).
+8002AB20

@@ -1,0 +1,164 @@
+# Runtime hooks for Project Phantasma: see config/ac1-eu/hooks.txt for what each one does.
+# Found with tools/match_funcs.py from config/ac1-us and checked by hand. The game was built
+# with another compiler version from reworked sources, so the code differs, but the records
+# it works on are laid out the same (a machine's, +0x4C etc.; the player's data from +0 to
+# +0x250; scenery; models).
+#
+# Engines: ov201 menus and garage; ov202 missions (AC1's ov206); ov205 the arena; ov203 and
+# ov206 other matches (AC1's ov207; not seen running yet, maybe by link cable); ov204 split screen (AC1's ov208).
+# The player's data is at 800424E8 (the second player's 0x3A8 later); every engine but
+# ov202 reaches it through the pointer at 8003BD00.
+
+intro ov201 8009E308
+
+# --- ov202
+player ov202 800766EC 801E2DE0 exit
+damage ov202 800730A4 exit
+look ov202 800770C0 80042708
+lod ov202 80056E50 14
+lod ov202 80063A08 18
+nocull ov202 800563A4
+nocull ov202 80057420
+nocull ov202 80062DAC
+nocull ov202 80064074
+tilebox ov202 8005AA0C 801A16D4 exit
+drawdist ov202 80060004
+packets ov202 800556C4 801A16C0 exit
+marker ov202 8004FF00 exit
+marker ov202 80050200 exit
+marker ov202 80050540 exit
+markdot ov202 80050428 80042518 exit
+hud ov202 8004E9D4 801A16C4 exit
+hudmsg ov202 80051670 801A16C4 exit
+map ov202 8008BD7C exit
+mapdraw ov202 8008BA7C
+flare ov202 8005C5C4 exit
+
+# --- ov203
+player ov203 80075970 801C8E28 exit
+damage ov203 800720EC exit
+look ov203 80075E3C 80042708
+lod ov203 80056B10 14
+lod ov203 800631A4 18
+nocull ov203 80056064
+nocull ov203 800570E0
+nocull ov203 80062548
+nocull ov203 80063810
+tilebox ov203 8005A6CC 8018AC94 exit
+drawdist ov203 8005F5B4
+packets ov203 80055390 8018AC80 exit
+marker ov203 80050EB0 exit
+marker ov203 800511B0 exit
+marker ov203 800514F4 exit
+markdot ov203 800513D8 *8003BD00+30 exit
+hud ov203 8004F2F8 8018AC84 exit
+hudmid ov203 8005FC48 8018AC84 exit   # READY, GO, the result, the replay's captions; calls hud
+hudmid ov203 8005087C 8018AC84 exit   # the replay's YOU and COM labels
+
+# --- ov204
+player ov204 80075050 801D80E0 exit
+damage ov204 800718D0 exit
+look ov204 8007551C 80042708
+lod ov204 80055E70 14
+lod ov204 80062988 18
+nocull ov204 800553C4
+nocull ov204 80056440
+nocull ov204 80061D2C
+nocull ov204 80062FF4
+tilebox ov204 80059A2C 80199F24 exit
+drawdist ov204 8005E8EC
+packets ov204 800545EC 80199F10 exit
+marker ov204 800500E4 exit
+marker ov204 800503E4 exit
+marker ov204 80050728 exit
+markdot ov204 8005060C *8003BD00+30 exit
+# (no hud hook: it draws one for each half of the screen)
+
+# --- ov205
+player ov205 80076B58 801D1D20 exit
+damage ov205 800734A0 exit
+look ov205 80077024 80042708
+lod ov205 80057EC4 14
+lod ov205 80064558 18
+nocull ov205 80057418
+nocull ov205 80058494
+nocull ov205 800638FC
+nocull ov205 80064BC4
+tilebox ov205 8005BA80 80193B8C exit
+drawdist ov205 80060968
+packets ov205 80056744 80193B78 exit
+marker ov205 80050F80 exit
+marker ov205 80051280 exit
+marker ov205 800515C4 exit
+markdot ov205 800514A8 *8003BD00+30 exit
+hud ov205 8004F4FC 80193B7C exit
+hudmid ov205 80060FFC 80193B7C exit   # READY, GO, the result, the replay's captions; calls hud
+hudmid ov205 8005094C 80193B7C exit   # the replay's YOU and COM labels
+
+# --- ov206
+player ov206 80074B74 801C81A0 exit
+damage ov206 80071874 exit
+look ov206 80075040 80042708
+lod ov206 800562A8 14
+lod ov206 8006292C 18
+nocull ov206 800557FC
+nocull ov206 80056878
+nocull ov206 80061CD0
+nocull ov206 80062F98
+tilebox ov206 80059E64 8018A00C exit
+drawdist ov206 8005ED4C
+packets ov206 80054B28 80189FF8 exit
+marker ov206 80050648 exit
+marker ov206 80050948 exit
+marker ov206 80050C8C exit
+markdot ov206 80050B70 *8003BD00+30 exit
+hud ov206 8004EC70 80189FFC exit
+hudmid ov206 8005F3E0 80189FFC exit   # READY, GO, the result, the replay's captions; calls hud
+hudmid ov206 80050014 80189FFC exit   # the replay's YOU and COM labels
+
+# drawprim: the library's routine that sends one command straight to the GPU (a0). The pause
+#      screen draws its PAUSE with it: kept in proportion in 16:9 (wshud_prim).
+drawprim main 8002D814 exit
+
+# Arena replays (aim.c): the game records each update's buttons and plays the fight again
+#      from them, but knows nothing of the mouse and stick's direct aim.
+# replay: sets up the recording or, when GLOBAL is not 0, the replay
+# reptick: stores one update's buttons / reads them back
+replay ov203 80076088 8003BCF2
+reptick ov203 80076184
+reptick ov203 80076210
+replay ov204 800756C0 8003BCF2
+reptick ov204 800757BC
+reptick ov204 80075848
+replay ov205 80077270 8003BCF2
+reptick ov205 80077338
+reptick ov205 800773C0
+replay ov206 8007528C 8003BCF2
+reptick ov206 80075388
+reptick ov206 80075414
+
+# pieces: draws the scenery that can be seen from the player's piece of it. Each piece may have
+#      a distance of its own beyond which it is left out, with what stands on it: lifted with
+#      full_detail (aim.c pieces_begin). GLOBAL = the table of pieces
+# piece: notes one piece on screen, in the near or the distant list
+# piecelist: draws one of those lists
+pieces ov202 8005B0D4 801BC328 exit
+piece ov202 8005ABAC
+piecelist ov202 8005930C
+piecelist ov202 80061A7C
+pieces ov203 8005AD94 801A5438 exit
+piece ov203 8005A86C
+piecelist ov203 80058FCC
+piecelist ov203 80061218
+pieces ov204 8005A0F4 801B46F0 exit
+piece ov204 80059BCC
+piecelist ov204 8005832C
+piecelist ov204 800609FC
+pieces ov205 8005C148 801AE330 exit
+piece ov205 8005BC20
+piecelist ov205 8005A380
+piecelist ov205 800625CC
+pieces ov206 8005A52C 801A47B0 exit
+piece ov206 8005A004
+piecelist ov206 80058764
+piecelist ov206 800609A0

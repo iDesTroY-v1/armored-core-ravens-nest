@@ -1,0 +1,173 @@
+# Runtime hooks: NAME MODULE ADDRESS [GLOBAL]. rc_hook() (src/runtime/aim.c) runs on
+# entry to the function. GLOBAL is an address, or *PTR+OFF (the address stored at PTR,
+# plus OFF). Engines 206-208 were built separately, so each lists its own copy.
+#
+# player: the player AC's per-frame update (a0 = player object; heading at +0x12).
+#         GLOBAL = the player's own record (the first machine's).
+#         It runs the current state routine (+0x4C); the turning routine itself
+#         (ov206 80079E58) only runs while a turn button is held.
+#         The same routine runs for every machine. With freeze_enemies on, aim.c takes
+#         away an enemy's own routines (+0x4C: move, +0x58: fire) until it returns.
+player ov206 80079030 801A2D80 exit
+player ov207 80077E50 8019BC08 exit
+player ov208 80077C70 801ABE00 exit
+# damage: a hit on a machine (a0 = machine; armour at +0x160, in quarter points). It
+#         lowers the armour and tells the machine (+0x5C), which starts its destruction
+#         at 0. With invincible on, aim.c puts the player's armour back afterwards.
+damage ov206 80075A10 exit
+damage ov207 80074744 exit
+damage ov208 80074580 exit
+# look: the look up/down routine; GLOBAL = the look angle (speed at +2, limit +-0x300).
+look ov206 80079A30 80041828
+look ov207 80078338 *8003A358+220
+look ov208 80078158 *8003A358+220
+# lod: the two routines that draw an object's parts take a model base on the stack
+#      (GLOBAL = its offset from the caller's sp): 0 = the detailed models, or the
+#      part count (x2) = the cut-down set, which the caller picks for objects more
+#      than 0x1000 from the camera on any axis (ov206 8005E708, ov207 8005E0F0,
+#      ov208 8005D8A4). The near-path callers always pass 0. With full_detail on,
+#      aim.c sets it to 0. Its original value also marks the object as distant
+#      for double_sided (below).
+lod ov206 800591C4 14
+lod ov206 800660AC 18
+lod ov207 80058BAC 14
+lod ov207 80065544 18
+lod ov208 80058360 14
+lod ov208 80065380 18
+
+# nocull: the 9-instruction helpers that run NCLIP for the model drawers (ACs, MTs,
+#      props; not terrain). With double_sided on, aim.c tells the GTE to report the
+#      next NCLIP as front-facing, so one-sided plates don't open up when seen from
+#      behind; only for objects the lod hook saw as distant (on near ones, with no
+#      depth buffer, back faces showed through the front). Degenerate faces stay culled.
+nocull ov206 800586E8
+nocull ov206 80059784
+nocull ov206 80065424
+nocull ov206 80066708
+nocull ov207 800580D0
+nocull ov207 8005916C
+nocull ov207 800648BC
+nocull ov207 80065BA0
+nocull ov208 80057884
+nocull ov208 80058920
+nocull ov208 800646F8
+nocull ov208 800659DC
+
+# tilebox: is a piece of scenery in view? (a0, a1: the two corners of its box, inside its
+#      0x40-byte record: +18 and +20; its model at +1E). GLOBAL = the model table. Some
+#      boxes are smaller than their model: the training arena's trench tiles say 62 deep
+#      and are 312, the sewers' arches stick out 250 at the top. Looking down along the
+#      trench, its end was dropped with only its glow left: a dark patch. With
+#      full_detail on, aim.c gives the test the model's real height (the record is put
+#      back afterwards: collisions may use it).
+tilebox ov206 8005CDD0 801A65FC exit
+tilebox ov207 8005C7B8 8019E024 exit
+tilebox ov208 8005BF6C 801AE394 exit
+
+# drawdist: is an object (crates, buildings, radar dishes, trees on the platforms) near
+#      enough to draw? a0: the limit, a1: its position; it is moved to the camera's view
+#      and dropped when its depth (+a2) is past a0. ov206 800619DC passes the mission's
+#      draw distance: (+0x34 & 0xFFF) << 4 of the root scenery record (D_801ADD30) when
+#      its +0x30 has 0x4000, else 0xFFFF. With full_detail on, aim.c lifts the limit.
+drawdist ov206 80062604
+drawdist ov207 80061A34
+drawdist ov208 800611C0
+
+# music: the per-frame check of the mission music player. It restarts the track
+#      when the clock (vblank count, main 8004A60C) passes a deadline (80042234)
+#      set to now + length * 6 when the track starts, the length being in tenths
+#      of a second from the table at 80031D28. 6 frames per tenth is 60 Hz: on
+#      this PAL version the restart came 20% late, and the drive played on past
+#      the track into whatever followed on the disc (other missions' voice lines).
+#      aim.c scales each new deadline to 5 frames per tenth.
+music ov206 8004DFEC
+music ov207 8004E208
+music ov208 8004E0EC
+
+# intro: creates the title sequence (ov205). a0 = 0: logos (Sony, From Software), a
+#      250-frame wait, the opening movie, then the title screen; a0 != 0 goes straight
+#      to the title (the game uses that when returning to it). With skip_intros on,
+#      aim.c passes 1 the first time after boot; later calls (e.g. after the ending)
+#      are left alone.
+intro ov205 800A1E54
+
+# language: with a language set in the options, aim.c answers the boot's language menu
+#      (a loop in ov205 80099A08, run once after boot: r19 = the line, cross stores it
+#      at 8003A28B and loads that language's MS\M_TIM_xx.T and MIS_xx.T). langmenu:
+#      that function starts. langpad: the pad read (a0 = 1), whose result the menu
+#      checks; langmask: SetDispMask, kept off for the menu; langbeep: the sound
+#      effect player (volumes on the stack). The last three act on the menu's own
+#      calls only (by return address).
+langmenu ov205 80099A08
+langpad main 80016CA8 exit
+langmask main 8002C390
+langbeep main 80021544
+
+# hud: draws the cockpit HUD (energy, compass, timer, radar, weapons), with entry
+#      and exit hooks: wshud.c reads the packets it wrote (from the allocator whose
+#      pointer is at GLOBAL) so widescreen can keep their proportions. Also makes the
+#      weapon panel show the weapon in use (aim.c weapon_begin).
+hud ov206 80050AE8 801A65EC exit
+# hudmsg: draws the radio message box during missions (same treatment as hud)
+hudmsg ov206 80053818 801A65EC exit
+# engine 207 (not yet identified; its HUD routine matches 206's closely). Untested.
+hud ov207 800513F8 8019E014 exit
+
+# packets: sets up the two buffers (114 KB each; 132 KB in 208) the drawing commands of a
+#      picture are put in. GLOBAL = the word with the start of the one in use. When one is
+#      full, what comes last is not drawn. A PS1 rarely got there, but full_detail and
+#      widescreen draw more: in Reclaim Oil Facility the sky (last) went black at times
+#      and distant enemies were missing. aim.c moves them to memory a PS1 doesn't have,
+#      with 960 KB each.
+packets ov206 80057930 801A65E8 exit
+packets ov207 80057324 8019E010 exit
+packets ov208 8005699C 801AE380 exit
+
+# marker: draws a lock marker (a0 = its record: 0 = off, +C/+E = its place on the screen,
+#      +10 = the target's position). The three kinds: the weapon's (brackets and LOCK), a
+#      missile's (several at once), and a simpler one. The position on the screen is
+#      worked out without the GTE's projection, then approached by a quarter per picture.
+#      marker.c keeps them on the target.
+marker ov206 80052078 exit
+marker ov206 80052384 exit
+marker ov206 800526C8 exit
+marker ov207 80052D44 exit
+marker ov207 80053050 exit
+marker ov207 80053398 exit
+marker ov208 80052394 exit
+marker ov208 800526A0 exit
+marker ov208 800529E8 exit
+# markdot: the same for a small mark without the trailing; GLOBAL = the position
+markdot ov206 800525A8 80041638 exit
+markdot ov207 80053274 *8003A358+30 exit
+markdot ov208 800528C4 *8003A358+30 exit
+# map: the area map (Select in a mission): runs until it is closed, and neither the HUD nor
+#      the ACs are updated meanwhile. Tells the host that this is still the mission, to be
+#      shown 16:9 like the menus. Engines 207/208 have no map.
+map ov206 8008DD64 exit
+# mapdraw: draws one picture of it (when the map opens, one more of the mission is drawn first)
+mapdraw ov206 8008DA78
+# flare: a lamp's glow (a0 = its record, starting with its position), placed the same way
+flare ov206 8005EAF4 exit
+
+# drawprim: the library's routine that sends one command straight to the GPU (a0). The pause
+#      screen draws its PAUSE with it: kept in proportion in 16:9 (wshud_prim).
+drawprim main 8002C9CC exit
+
+# pieces: draws the scenery that can be seen from the player's piece of it. Each piece may have
+#      a distance of its own beyond which it is left out, with what stands on it: lifted with
+#      full_detail (aim.c pieces_begin). GLOBAL = the table of pieces
+# piece: notes one piece on screen, in the near or the distant list
+# piecelist: draws one of those lists
+pieces ov206 8005D4FC 801D1230 exit
+piece ov206 8005CFC4
+piecelist ov206 8005B650
+piecelist ov206 80064098
+pieces ov207 8005CEE4 801C47A8 exit
+piece ov207 8005C9AC
+piecelist ov207 8005B038
+piecelist ov207 80063530
+pieces ov208 8005C698 801D4B40 exit
+piece ov208 8005C160
+piecelist ov208 8005A7EC
+piecelist ov208 8006336C

@@ -1,0 +1,148 @@
+"""Write src/translate/maps.c: what the app's own translator (src/translate/translate.c) has to
+know about each disc to make its code on the device.
+
+Usage (repo root), after tools/recompile.py has been run for the discs:
+  python -I tools/make_map.py ac1-us acpp-us moa-us
+
+Only addresses go in: where the functions of each module start, how long they are, where else
+they are entered, the targets of their jump tables, where the runtime's hooks go, and which
+words tell a module from the others. No code and no data of the games: the app reads those from
+the player's own disc and checks them against a checksum.
+"""
+import re
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "tools" / "recomp"))
+import recomp  # noqa: E402
+import recompile  # noqa: E402
+
+
+def leb(out: bytearray, v: int) -> None:
+    assert v >= 0
+    while v > 127:
+        out.append(v & 127 | 128)
+        v >>= 7
+    out.append(v)
+
+
+def modules_of(disc: str) -> list:
+    """The modules exactly as recomp.py translates them."""
+    cfg, split = ROOT / "config" / disc, ROOT / "build" / disc / "split"
+    specs = [f"main:{split / 'main' / 'asm'}:resident"]
+    for kind, short in (("engine", "ov"), ("scene", "sc"), ("small", "sm")):
+        specs += [f"{short}{d.name[len(kind):]}:{d / 'asm'}" for d in sorted(split.glob(kind + "*"))]
+    mods = []
+    recomp.write_module = lambda gen, out: mods.append(gen.mod)
+    out = ROOT / "build" / disc / "map"
+    recomp.main(["", "-e", str(cfg / "entries.main.txt"), "-H", str(cfg / "hooks.txt"),
+                 "-k", str(ROOT / "src" / "runtime" / "hooks.h"), str(out)] + specs)
+    return mods
+
+
+def source_of(disc: str, prefix: str):
+    """(entry of FDAT.T, or FFFFFFFF for the program; file; where its first byte is in memory)"""
+    cfg = ROOT / "config" / disc
+    kind = {"ov": "engine", "sc": "scene", "sm": "small"}.get(prefix[:2])
+    y = cfg / "main.yaml" if prefix == "main" else cfg / f"engine{prefix[2:]}.yaml" if kind == "engine" else cfg / "scene" / f"{kind}{prefix[2:]}.yaml"
+    text = y.read_text()
+    path = (ROOT / "build" / disc / "x" / "y" / re.search(r"target_path: (\S+)", text).group(1)).resolve()
+    name = path.name
+    path = next(p for p in [*(ROOT / "build" / disc / "disc").rglob(name), *(ROOT / "build" / disc / "fdat").glob(name)])
+    m = re.search(r"type: code\s+start: (0x[0-9A-Fa-f]+)\s+vram: (0x[0-9A-Fa-f]+)", text)
+    start, vram = int(m.group(1), 16), int(m.group(2), 16)
+    return (0xFFFFFFFF if prefix == "main" else int(re.match(r"\d+", name).group())), path.read_bytes(), vram - start
+
+
+def signature(mod) -> list:
+    """As in recomp.write_module."""
+    words = [(pc, w) for f in mod.funcs for pc, w in f.instrs
+             if w != 0 and (w >> 16) not in (0x27BD, 0xAFBF, 0x8FBF) and w != 0x03E00008]
+    step = max(1, len(words) // 16)
+    sig = words[step // 2::step][:16]
+    if len(words) < 256:
+        sig += sorted(mod.pointers)[:16]
+    return sig
+
+
+def pack(disc: str) -> tuple:
+    out, count = bytearray(), [0, 0]
+    mods = modules_of(disc)
+    leb(out, len(mods))
+    for m in mods:
+        entry, data, base = source_of(disc, m.prefix)
+
+        def word(a):
+            return struct.unpack_from("<I", data, a - base)[0]
+        out += m.prefix.encode().ljust(8, b"\0")
+        out += struct.pack("<IIII", entry, base & 0xFFFFFFFF, len(data), zlib.crc32(data))
+        out.append(int(m.resident))
+        funcs = sorted(m.funcs, key=lambda f: f.addr)
+        leb(out, len(funcs))
+        at = base
+        for f in funcs:
+            addrs = [pc for pc, _ in f.instrs]
+            assert addrs == list(range(f.addr, f.addr + 4 * len(addrs), 4)), (disc, m.prefix, hex(f.addr))
+            for pc, w in f.instrs:
+                assert word(pc) == w, (disc, m.prefix, hex(pc))
+            inside = set(addrs)
+            alts = sorted({a for a in f.alts if a is not None and a != f.addr and a in inside})
+            tables = sorted(set(f.jlabels) & inside)
+            assert f.addr >= at, (disc, m.prefix, hex(f.addr), "overlap")
+            leb(out, (f.addr - at) // 4)
+            leb(out, len(addrs))
+            at = f.addr
+            for some in (alts, tables):
+                leb(out, len(some))
+                last = f.addr
+                for a in some:
+                    leb(out, (a - last) // 4)
+                    last = a
+            if f.hook is None:
+                out.append(0)
+            else:
+                out.append(2 if f.hook_exit else 1)
+                out += struct.pack("<BII", f.hook[0], *f.hook[1:])
+            count[0] += 1
+            count[1] += len(addrs)
+        sig = signature(m)
+        leb(out, len(sig))
+        for a, w in sig:
+            assert word(a) == w
+            out += struct.pack("<I", a)
+    return bytes(out), count, len(mods)
+
+
+def main() -> None:
+    text = ["/* Generated by tools/make_map.py. Where the functions are on each disc: addresses only, no",
+            " * code or data of the games. translate.c reads the code itself from the player's disc. */",
+            '#include "translate.h"', ""]
+    names = sys.argv[1:]
+    for disc in names:
+        blob, count, n = pack(disc)
+        ns = recompile.namespace(disc)
+        info = recompile.game_info(disc, ROOT / "config" / disc / "game.txt")
+        info = info.split("\n", 5)
+        body = recompile.game_info(disc, ROOT / "config" / disc / "game.txt")
+        body = body[body.index("const GameInfo"):]
+        text += [f"static RecompModule {ns}_modules[{n}];", f"static unsigned {ns}_module_count;", "static " + body.rstrip(),
+                 f"static const unsigned char {ns}_map[{len(blob)}] = {{"]
+        text += [",".join(map(str, blob[i:i + 40])) + "," for i in range(0, len(blob), 40)] + ["};", ""]
+        print(f"{disc}: {n} modules, {count[0]} functions, {count[1]} instructions, map {len(blob)} bytes")
+    text.append("const GameInfo *const recomp_games[] = {" + ", ".join("&game_" + recompile.namespace(d) for d in names) + "};")
+    text.append(f"const unsigned recomp_game_count = {len(names)};")
+    text.append("const TranslateMap translate_maps[] = {")
+    for d in names:
+        ns = recompile.namespace(d)
+        text.append(f"    {{&game_{ns}, {ns}_map, sizeof {ns}_map, {ns}_modules, &{ns}_module_count}},")
+    text += ["};", ""]
+    (ROOT / "src" / "translate").mkdir(exist_ok=True)
+    (ROOT / "src" / "translate" / "maps.c").write_text("\n".join(text), encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    main()

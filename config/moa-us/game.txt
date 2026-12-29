@@ -1,0 +1,44 @@
+# Armored Core: Master of Arena, USA (SLUS-01030; disc 2 is SLUS-01081 with the same code and
+# data, only its program's name differs). 
+
+title           Armored Core: Master of Arena
+region          USA
+volume          SLUS-01030
+exe             SLUS_010.30
+exe2            SLUS_010.81   # disc 2
+saves           saves-moa
+import_saves    saves-phantasma  # slot 2 can hold one of Phantasma's cards
+pal             0
+rank            3
+menu_back_circle 1
+
+module main    disc/SLUS_010.30 0x80011000
+module ov201   fdat/0206.code   0x80050DD8
+module ov202   fdat/0207.code   0x80050DD8
+module ov203   fdat/0208.code   0x80050DD8
+module ov204   fdat/0209.code   0x80050DD8
+module ov205   fdat/0210.code   0x80050DD8
+module ov206   fdat/0211.code   0x80050DD8
+
+scene_entries   0-95/5 200
+
+engine_lo       0x80050DD8
+engine_hi       0x800E7DD8
+scene_lo        0x800A0DD0
+scene_hi        0x800AE5D0
+
+small_entries   100-199
+small_bases     0x80098E40 0x80097EC0 0x80098118 0x8009EFE8
+small_lo        0x80097EC0
+small_hi        0x800A07E8
+
+# Addresses carried over from config/acpp-us by matching identical code. Not yet checked in play.
+weapon_fixed     0x800451A8
+weapon_fixed_hud 0x801B3E44
+weapon_ptr       0x8003EAA0
+voice_seq        0x8004E5D0
+voice_size       54
+pad_layout       0x8004542E
+hplus_count      0x8003EAC8
+hplus_player     0x800453EB   # the copy in the pilot's data (+0x253)
+machine_layout   1            # a machine's record: 8 more bytes after the flags (aim.c)

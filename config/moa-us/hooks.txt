@@ -1,0 +1,136 @@
+# Runtime hooks for Master of Arena: see config/ac1-eu/hooks.txt for what each one does.
+# Most were carried over from config/acpp-us by matching instructions. The ones in the first
+# part were found by hand: a machine's record here has 8 more bytes after its flags
+# (game.txt machine_layout), so the code differs. The pilot's data is at 80045198.
+
+intro ov201 800AAE94
+
+player ov202 8007E6A8 801E7248 exit
+damage ov202 8007AF00 exit
+look ov202 8007F348 800453B0
+player ov203 8007D830 801CF9A8 exit
+damage ov203 80079E70 exit
+look ov203 8007DFC8 800453B0
+player ov204 8007CE84 801D4BC0 exit
+damage ov204 800795DC exit
+look ov204 8007D61C 800453B0
+player ov205 8007EA40 801D8C08 exit
+damage ov205 8007B26C exit
+look ov205 8007F1D8 800453B0
+player ov206 8007C9C4 801CEC80 exit
+damage ov206 800795B0 exit
+look ov206 8007D15C 800453B0
+
+lod ov202 8005EAF0 14
+lod ov202 8006B778 18
+nocull ov202 8005E044
+nocull ov202 8005F0C0
+nocull ov202 8006AB1C
+nocull ov202 8006BDE4
+drawdist ov202 80067D24
+packets ov202 8005D360 801B3E40 exit
+marker ov202 80057B14 exit
+marker ov202 80057E14 exit   # likeness 0.92
+marker ov202 8005818C exit
+markdot ov202 80058074 800451C0 exit
+hud ov202 80056540 801B3E44 exit
+hudmsg ov202 800592BC 801B3E44 exit
+map ov202 80095078 exit   # likeness 0.95
+mapdraw ov202 80094D78
+flare ov202 80064298 exit
+lod ov203 8005E6EC 14
+lod ov203 8006AE3C 18
+nocull ov203 8005DC40
+nocull ov203 8005ECBC
+nocull ov203 8006A1E0
+nocull ov203 8006B4A8
+drawdist ov203 800671EC
+packets ov203 8005CF68 8019D5F8 exit
+marker ov203 80058A00 exit
+marker ov203 80058D00 exit   # likeness 0.92
+marker ov203 8005907C exit
+markdot ov203 80058F60 *8003BD00+30 exit
+hud ov203 80056D58 8019D5FC exit
+hudmid ov203 80067880 8019D5FC exit   # likeness 0.85
+hudmid ov203 80058394 8019D5FC exit
+lod ov204 8005D9A4 14
+lod ov204 8006A5A8 18
+nocull ov204 8005CEF8
+nocull ov204 8005DF74
+nocull ov204 8006994C
+nocull ov204 8006AC14
+drawdist ov204 8006647C
+packets ov204 8005C11C 801A27E8 exit
+marker ov204 80057B8C exit
+marker ov204 80057E8C exit   # likeness 0.92
+marker ov204 80058208 exit
+markdot ov204 800580EC *8003BD00+30 exit
+lod ov205 8005FAE8 14
+lod ov205 8006C238 18
+nocull ov205 8005F03C
+nocull ov205 800600B8
+nocull ov205 8006B5DC
+nocull ov205 8006C8A4
+drawdist ov205 800685E8
+packets ov205 8005E364 801A6858 exit
+marker ov205 80058B18 exit
+marker ov205 80058E18 exit   # likeness 0.92
+marker ov205 80059194 exit
+markdot ov205 80059078 *8003BD00+30 exit
+hud ov205 80056F94 801A685C exit
+hudmid ov205 80068C7C 801A685C exit   # likeness 0.85
+hudmid ov205 800584AC 801A685C exit
+lod ov206 8005DE3C 14
+lod ov206 8006A57C 18
+nocull ov206 8005D390
+nocull ov206 8005E40C
+nocull ov206 80069920
+nocull ov206 8006ABE8
+drawdist ov206 8006693C
+packets ov206 8005C6B8 8019C8D0 exit
+marker ov206 80058150 exit
+marker ov206 80058450 exit   # likeness 0.92
+marker ov206 800587CC exit
+markdot ov206 800586B0 *8003BD00+30 exit
+hud ov206 80056694 8019C8D4 exit
+hudmid ov206 80066FD0 8019C8D4 exit   # likeness 0.85
+hudmid ov206 80057AE4 8019C8D4 exit
+drawprim main 8002CA48 exit
+replay ov203 8007E230 8003EA92
+reptick ov203 8007E32C
+reptick ov203 8007E3B8
+replay ov204 8007D7B4 8003EA92
+reptick ov204 8007D8B0
+reptick ov204 8007D93C
+replay ov205 8007F440 8003EA92
+reptick ov205 8007F508
+reptick ov205 8007F590
+replay ov206 8007D3C4 8003EA92
+reptick ov206 8007D4C0
+reptick ov206 8007D54C
+pieces ov202 80062D88 801CFAB0 exit
+piece ov202 8006284C
+piecelist ov202 80060FAC
+piecelist ov202 800697EC
+pieces ov203 80062984 801B8DB8 exit
+piece ov203 80062448
+piecelist ov203 80060BA8
+piecelist ov203 80068EB0
+pieces ov204 80061C3C 801BDFD0 exit
+piece ov204 80061700
+piecelist ov204 8005FE60
+piecelist ov204 8006861C
+pieces ov205 80063D80 801C2018 exit
+piece ov205 80063844
+piecelist ov205 80061FA4
+piecelist ov205 8006A2AC
+pieces ov206 800620D4 801B8090 exit
+piece ov206 80061B98
+piecelist ov206 800602F8
+piecelist ov206 800685F0
+
+tilebox ov202 800626AC 801B3E54 exit   # global by its offset from packets; likeness 1.00
+tilebox ov203 800622A8 8019D60C exit   # global by its offset from packets; likeness 1.00
+tilebox ov204 80061560 801A27FC exit   # global by its offset from packets; likeness 1.00
+tilebox ov205 800636A4 801A686C exit   # global by its offset from packets; likeness 1.00
+tilebox ov206 800619F8 8019C8E4 exit   # global by its offset from packets; likeness 1.00

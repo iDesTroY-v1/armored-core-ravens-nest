@@ -1,0 +1,50 @@
+# Armored Core, Europe (SCES-00842): what the runtime needs to know about this disc.
+# tools/recompile.py turns it into the table src/runtime/game.h describes. An address
+# that is missing (or 0) means the disc has no such thing.
+
+title           Armored Core
+region          Europe
+volume          SCES-00842
+exe             SCES_008.42
+saves           saves     # memory cards: saves/card1.mcd, card2.mcd
+discord         1440541706742137025  # Discord's entry "Armored Core"
+pal             1
+rank            1   # several discs in game/: the lowest plays
+logo_shadow     1   # the garage logo has an offset copy (option hide_logo_shadow)
+
+# Overlay slots: the engine (FDAT.T 205-208) and the scene modules
+engine_lo       0x8004B418
+engine_hi       0x800D0418
+scene_lo        0x801C5208
+scene_hi        0x801D0000
+
+# Human Plus: the operation count (main, saved) and the player's copy made at mission start
+hplus_count     0x8003A360
+hplus_player    0x8004185F
+
+# Weapon panel: engine 206 keeps weapon in use / chosen at weapon_fixed; engine 207 in the
+# player's data (pointer at weapon_ptr, +18h); the hud hook's GLOBAL tells them apart
+weapon_fixed    0x80041620
+weapon_fixed_hud 0x801A65EC
+weapon_ptr      0x8003A358
+
+# Language menu (Europe only): return addresses of its screen fade, confirm sound and pad read
+lang_mask_ra    0x80099C24
+lang_beep_ra    0x80099E08
+lang_pad_ra     0x80099D1C
+
+# Mission music restart deadline and the frame counter it is set against (PAL fix)
+music_deadline  0x80042234
+music_now       0x8004A60C
+
+# Sound library: per voice the sequence playing on it, voice_size bytes apart
+voice_seq       0x80040FAE
+voice_size      52
+
+# Code modules: name, file under build/<disc>/, load address. Modules with the same name
+# on two discs are the same code (tools/match_disc.py lines them up).
+module main    disc/SCES_008.42 0x80011000
+module ov205   fdat/0205.code   0x8004B418
+module ov206   fdat/0206.code   0x8004B418
+module ov207   fdat/0207.code   0x8004B418
+module ov208   fdat/0208.code   0x8004B418

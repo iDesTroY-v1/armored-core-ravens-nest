@@ -1,0 +1,46 @@
+# Game data is never committed: users supply their own disc dump.
+game/*
+!game/README.md
+*.bin
+*.cue
+*.iso
+*.img
+*.chd
+*.exe
+SCUS_*
+SLUS_*
+SLPS_*
+SCES_*
+
+# Generated recompiler output (derived from the game binary)
+src/recomp/generated/
+
+# Build
+build/
+out/
+.vs/
+CMakeUserPresets.json
+__pycache__/
+*.pyc
+.venv/
+
+# Crash-reporter output from tools launched in this folder
+.sentry-native/
+
+# memory card images written by the runtime
+saves/
+saves-us/
+saves-phantasma/
+acrecomp.ini
+acrecomp.log
+
+# put next to the player's program by tools/build.cmd release
+/SDL3.dll
+/Armored Core
+/Project Phantasma
+
+# the key the Android app is signed with, and built apps: never here
+*.p12
+*.jks
+*.keystore
+*.apk
