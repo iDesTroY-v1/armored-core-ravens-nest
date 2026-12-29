@@ -59,9 +59,11 @@ The same moment in *Project Phantasma*: the original PlayStation picture, and th
 |---|---|
 | ![The original PlayStation picture](docs/images/original-look.jpg) | ![The same moment, sharper and in widescreen](docs/images/project-phantasma.jpg) |
 
-| *Armored Core* | The arena in *Project Phantasma* |
-|---|---|
-| ![A mission in Armored Core](docs/images/armored-core.jpg) | ![An arena fight in Project Phantasma](docs/images/arena.jpg) |
+All three games:
+
+| *Armored Core* | *Project Phantasma* | *Master of Arena* |
+|---|---|---|
+| ![A mission in Armored Core](docs/images/armored-core.jpg) | ![An arena fight in Project Phantasma](docs/images/arena.jpg) | ![A fight in Master of Arena](docs/images/master-of-arena.jpg) |
 
 ## Everything it can do
 
